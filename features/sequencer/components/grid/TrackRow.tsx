@@ -1,4 +1,4 @@
-import { useSequencerStore } from '../store/useSequencerStore';
+import { useSequencerStore } from '../../store/useSequencerStore';
 
 import { Slider } from '@/components/ui/slider';
 import { Button } from '@/components/ui/button';

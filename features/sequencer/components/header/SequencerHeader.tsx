@@ -1,21 +1,24 @@
+import { audioEngine } from '@/shared/lib/audio-engine';
+
 import { useEffect, useState } from 'react'
-import { useSequencerStore } from '../store/useSequencerStore';
+import { useSequencerStore } from '../../store/useSequencerStore';
 
 import { CardHeader } from '@/components/ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-
-import { Pause, Play, RotateCcw, SlidersHorizontal } from 'lucide-react';
-
-import { PRESETS } from '../constants/sequencer.constants';
 import Oscilloscope from './Oscilloscope';
 
+import { Download, Pause, Play, RotateCcw, SlidersHorizontal } from 'lucide-react';
+
+import { PRESETS } from '../../constants/sequencer.constants';
+
 const SequencerHeader = () => {
-    const { isPlaying, bpm, togglePlay, loadPreset, clearGrid, setBpm } = useSequencerStore()
+    const { grid, trackVolumes, mutedTracks, soloedTracks, isPlaying, bpm, togglePlay, loadPreset, clearGrid, setBpm } = useSequencerStore()
 
     const [selectedPreset, setSelectedPreset] = useState<string>('');
     const [localBpm, setLocalBpm] = useState<string>(bpm.toString());
+    const [isExporting, setIsExporting] = useState<boolean>(false);
 
     const handlePresetChange = (value: string | null) => {
         if (value) {
@@ -34,6 +37,17 @@ const SequencerHeader = () => {
         setBpm(clamped);
         setLocalBpm(clamped.toString());
     };
+
+    const handleExport = async () => {
+        setIsExporting(true);
+        try {
+            await audioEngine.exportToWav(grid, trackVolumes, mutedTracks, soloedTracks, bpm);
+        } catch (error) {
+            console.error("Failed to export audio:", error);
+        } finally {
+            setIsExporting(false);
+        }
+    }
 
     useEffect(() => {
         setLocalBpm(bpm.toString());
@@ -113,6 +127,16 @@ const SequencerHeader = () => {
                 >
                     {isPlaying ? <Pause className="w-4 h-4 fill-current" /> : <Play className="w-4 h-4 fill-current" />}
                     {isPlaying ? 'Pause' : 'Play'}
+                </Button>
+
+                <Button
+                    variant="outline"
+                    disabled={isExporting}
+                    onClick={handleExport}
+                    className="gap-2 px-4 font-bold text-xs uppercase tracking-wider shadow-sm"
+                >
+                    <Download className='w-4 h-4' />
+                    {isExporting ? "Exporting..." : "Export WAV"}
                 </Button>
             </div>
         </CardHeader>

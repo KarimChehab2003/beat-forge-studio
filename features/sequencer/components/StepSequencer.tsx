@@ -7,11 +7,11 @@ import { ChangeEvent, useEffect, useRef } from 'react';
 import { useSequencerStore } from '../store/useSequencerStore';
 
 import { Card, CardContent } from '@/components/ui/card';
-import SequencerHeader from './SequencerHeader';
-import TrackRow from './TrackRow';
-import StepMarker from './StepMarker';
-
+import SequencerHeader from './header/SequencerHeader';
+import StepMarker from './grid/StepMarker';
+import TrackRow from './grid/TrackRow';
 import { Button } from '@/components/ui/button';
+
 import { Plus } from 'lucide-react';
 
 
@@ -43,8 +43,6 @@ export function StepSequencer() {
             e.target.value = ""
         };
     }
-
-    console.log("grid:", grid)
 
     // Preload drum samples
     useEffect(() => {
