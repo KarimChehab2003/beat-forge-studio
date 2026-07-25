@@ -78,7 +78,7 @@ class AudioEngine {
     }
 
 
-    public playDrum(name: string, time?: number) {
+    public playDrum(name: string, time?: number, volume: number = 1) {
         if (!this.ctx) this.init()
         if (!this.gainNode) throw new Error("GainNode not initialized");
 
@@ -88,10 +88,18 @@ class AudioEngine {
             return;
         }
 
+        // Create sampleGain to control sample volume
+        const sampleGain = this.ctx?.createGain();
+        if (!sampleGain) throw new Error("Failed to create sampleGain");
+        sampleGain.gain.value = volume;
+
         // Local source node for one-shot drum hit
         const drumSource = this.ctx!.createBufferSource();
         drumSource.buffer = buffer;
-        drumSource.connect(this.gainNode);
+        drumSource.connect(sampleGain);
+
+        // Connect the sample gain to master gain
+        sampleGain.connect(this.gainNode);
 
         // Schedule playback on the Web Audio timeline
         const startTime = time ?? this.ctx!.currentTime;

@@ -1,5 +1,6 @@
 import { audioEngine } from "@/shared/lib/audio-engine";
 import { useSequencerStore } from "../store/useSequencerStore";
+import { TRACK_NAMES } from "../constants/sequencer.constants";
 
 class SequencerScheduler {
     private timerId: number | null = null;
@@ -37,12 +38,20 @@ class SequencerScheduler {
     }
 
     private scheduleNote(step: number, time: number) {
-        const { grid } = useSequencerStore.getState();
+        const { grid, soloedTracks, mutedTracks, trackVolumes } = useSequencerStore.getState();
 
-        // Trigger sounds scheduled for this step
-        if (grid.kick[step]) audioEngine.playDrum("kick", time);
-        if (grid.snare[step]) audioEngine.playDrum("snare", time);
-        if (grid.hihat[step]) audioEngine.playDrum("hihat", time);
+        const isSoloActive = Object.values(soloedTracks).some(Boolean);
+
+        TRACK_NAMES.forEach((track) => {
+            if (grid[track][step]) {
+                let sampleVolume = trackVolumes[track];
+
+                if (isSoloActive && !soloedTracks[track]) sampleVolume = 0;
+                if (mutedTracks[track]) sampleVolume = 0;
+
+                audioEngine.playDrum(track, time, sampleVolume)
+            }
+        })
 
         // Sync current step highlight
         useSequencerStore.getState().setCurrentStep(step);
