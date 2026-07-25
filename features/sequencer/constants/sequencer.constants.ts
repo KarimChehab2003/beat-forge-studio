@@ -1,6 +1,4 @@
-import { DrumTrack, PatternGrid } from '../types/sequencer.types';
-
-export const TRACK_NAMES: DrumTrack[] = ['kick', 'snare', 'hihat'];
+import { PatternGrid } from '../types/sequencer.types';
 
 export const PRESETS: Record<string, PatternGrid> = {
     "Four on the Floor": {

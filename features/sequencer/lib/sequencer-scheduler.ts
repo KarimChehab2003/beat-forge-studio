@@ -1,6 +1,5 @@
 import { audioEngine } from "@/shared/lib/audio-engine";
 import { useSequencerStore } from "../store/useSequencerStore";
-import { TRACK_NAMES } from "../constants/sequencer.constants";
 
 class SequencerScheduler {
     private timerId: number | null = null;
@@ -39,10 +38,11 @@ class SequencerScheduler {
 
     private scheduleNote(step: number, time: number) {
         const { grid, soloedTracks, mutedTracks, trackVolumes } = useSequencerStore.getState();
+        const trackKeys = Object.keys(grid);
 
         const isSoloActive = Object.values(soloedTracks).some(Boolean);
 
-        TRACK_NAMES.forEach((track) => {
+        trackKeys.forEach((track) => {
             if (grid[track][step]) {
                 let sampleVolume = trackVolumes[track];
 

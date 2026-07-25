@@ -5,10 +5,9 @@ import { Button } from '@/components/ui/button';
 
 import { Volume2 } from 'lucide-react';
 
-import { DrumTrack } from '../types/sequencer.types';
 
 interface TrackRowProps {
-    track: DrumTrack;
+    track: string;
 }
 
 const TrackRow = ({ track }: TrackRowProps) => {
@@ -19,7 +18,6 @@ const TrackRow = ({ track }: TrackRowProps) => {
 
     return (
         <div
-            key={track}
             className={`flex items-center gap-4 p-3 rounded-xl border transition-all ${isMuted
                 ? 'border-border/40 bg-muted/20 opacity-60'
                 : 'border-border bg-card hover:border-border/80'

@@ -9,6 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Pause, Play, RotateCcw, SlidersHorizontal } from 'lucide-react';
 
 import { PRESETS } from '../constants/sequencer.constants';
+import Oscilloscope from './Oscilloscope';
 
 const SequencerHeader = () => {
     const { isPlaying, bpm, togglePlay, loadPreset, clearGrid, setBpm } = useSequencerStore()
@@ -72,6 +73,10 @@ const SequencerHeader = () => {
 
             {/* Right side: Playback & BPM */}
             <div className="flex items-center gap-6">
+                <div className="flex items-center justify-center rounded-md border border-border bg-background py-1.5 shadow-sm h-9">
+                    <Oscilloscope />
+                </div>
+
                 <div className="flex items-center gap-3 bg-background border border-border px-3 py-1.5 rounded-md shadow-sm">
                     <span className="text-xs uppercase tracking-wider text-muted-foreground font-semibold">BPM</span>
                     <Input

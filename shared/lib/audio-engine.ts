@@ -4,6 +4,7 @@ class AudioEngine {
     private currentBuffer: AudioBuffer | null = null; // Holds the raw audio data
     private sourceNode: AudioBufferSourceNode | null = null; // player needle that feeds raw buffer data into gain node 
     private drumBuffers: Map<string, AudioBuffer> = new Map();
+    private analyser: AnalyserNode | null = null;
 
     public init() {
         if (!this.ctx) {
@@ -11,9 +12,13 @@ class AudioEngine {
             const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
             this.ctx = new AudioCtx();
 
+            this.analyser = this.ctx.createAnalyser();
+            this.analyser.fftSize = 512;
+
             // Create and connect GainNode to the device speakers
             this.gainNode = this.ctx.createGain();
-            this.gainNode.connect(this.ctx.destination);
+            this.gainNode.connect(this.analyser);
+            this.analyser.connect(this.ctx.destination)
         }
 
         // Ensure context is running if it was suspended by auto-play
@@ -106,8 +111,22 @@ class AudioEngine {
         drumSource.start(startTime);
     }
 
+    public async loadCustomSample(trackName: string, file: File) {
+        if (!this.ctx) this.init();
+        const arrayBuffer = await file.arrayBuffer();
+
+        const audioBuffer = await this.ctx?.decodeAudioData(arrayBuffer);
+        if (!audioBuffer) throw new Error("Error decoding custom sample");
+
+        this.drumBuffers.set(trackName, audioBuffer)
+    }
+
     public get currentTime(): number {
         return this.ctx ? this.ctx.currentTime : 0;
+    }
+
+    public get getAnalyser(): AnalyserNode | null {
+        return this.analyser ? this.analyser : null
     }
 }
 

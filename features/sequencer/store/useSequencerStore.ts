@@ -78,4 +78,13 @@ export const useSequencerStore = create<UseSequencerStoreType>((set) => ({
             if (!selectedPreset) return {};
             return { grid: selectedPreset };
         }),
+    addNewTrack: (trackName) => set((state) => ({
+        grid: {
+            ...state.grid,
+            [trackName]: Array(8).fill(false)
+        },
+        trackVolumes: { ...state.trackVolumes, [trackName]: 1 },
+        mutedTracks: { ...state.mutedTracks, [trackName]: false },
+        soloedTracks: { ...state.soloedTracks, [trackName]: false }
+    }))
 }));

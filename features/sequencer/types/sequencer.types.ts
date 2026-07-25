@@ -1,8 +1,7 @@
-export type DrumTrack = 'kick' | 'snare' | 'hihat';
 
-export type PatternGrid = Record<DrumTrack, boolean[]>;
-export type TrackVolumeMap = Record<DrumTrack, number>;
-export type TrackStateMap = Record<DrumTrack, boolean>;
+export type PatternGrid = Record<string, boolean[]>;
+export type TrackVolumeMap = Record<string, number>;
+export type TrackStateMap = Record<string, boolean>;
 
 export type UseSequencerStoreType = {
     bpm: number;
@@ -13,13 +12,14 @@ export type UseSequencerStoreType = {
     mutedTracks: TrackStateMap;
     soloedTracks: TrackStateMap;
 
-    toggleStep: (track: DrumTrack, stepIndex: number) => void;
+    toggleStep: (track: string, stepIndex: number) => void;
     setBpm: (bpm: number) => void;
     togglePlay: () => void;
     setCurrentStep: (step: number) => void;
-    setTrackVolume: (track: DrumTrack, volume: number) => void;
-    toggleMute: (track: DrumTrack) => void;
-    toggleSolo: (track: DrumTrack) => void;
+    setTrackVolume: (track: string, volume: number) => void;
+    toggleMute: (track: string) => void;
+    toggleSolo: (track: string) => void;
     clearGrid: () => void;
     loadPreset: (presetName: string) => void;
+    addNewTrack: (trackName: string) => void;
 };

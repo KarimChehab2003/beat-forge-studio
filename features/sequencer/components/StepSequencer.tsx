@@ -3,7 +3,7 @@
 import { audioEngine } from '@/shared/lib/audio-engine';
 import { sequencerScheduler } from '../lib/sequencer-scheduler';
 
-import { useEffect } from 'react';
+import { ChangeEvent, useEffect, useRef } from 'react';
 import { useSequencerStore } from '../store/useSequencerStore';
 
 import { Card, CardContent } from '@/components/ui/card';
@@ -11,14 +11,40 @@ import SequencerHeader from './SequencerHeader';
 import TrackRow from './TrackRow';
 import StepMarker from './StepMarker';
 
-import { TRACK_NAMES } from '../constants/sequencer.constants';
+import { Button } from '@/components/ui/button';
+import { Plus } from 'lucide-react';
 
 
 export function StepSequencer() {
     const {
+        grid,
         isPlaying,
+        addNewTrack
     } = useSequencerStore();
+    const fileInputRef = useRef<HTMLInputElement>(null);
 
+    const handleAddCustomSample = async (e: ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0];
+
+        if (!file) return;
+
+        const trackName = file.name
+            .replace(/\.[^/.]+$/, '') // strip extension
+            .toLowerCase()
+            .replace(/\s+/g, '_');    // replace spaces with underscores
+
+        try {
+            await audioEngine.loadCustomSample(trackName, file);
+
+            addNewTrack(trackName)
+        } catch (error) {
+            console.error("Failed to load custom samples", error)
+        } finally {
+            e.target.value = ""
+        };
+    }
+
+    console.log("grid:", grid)
 
     // Preload drum samples
     useEffect(() => {
@@ -36,18 +62,41 @@ export function StepSequencer() {
         }
     }, [isPlaying]);
 
+    const trackKeys = Object.keys(grid);
+
     return (
         <Card className="w-full max-w-5xl mx-auto shadow-2xl font-mono overflow-hidden py-0" >
-
             <SequencerHeader />
 
             {/* Sequencer Grid Area */}
             <CardContent className="p-6 space-y-4">
                 <StepMarker />
 
-                {TRACK_NAMES.map((track) => (
-                    <TrackRow track={track} />
+                {trackKeys.map((track) => (
+                    <TrackRow key={track} track={track} />
                 ))}
+
+                {/* Hidden File Input */}
+                <input
+                    type="file"
+                    ref={fileInputRef}
+                    accept="audio/*"
+                    onChange={handleAddCustomSample}
+                    className="hidden"
+                />
+
+                {/* Add Custom Track Button */}
+                <Button
+                    variant="outline"
+                    onClick={() => fileInputRef.current?.click()}
+                    className="w-full h-12 border-dashed border-2 hover:border-solid flex items-center justify-center gap-2 text-muted-foreground hover:text-foreground transition-all"
+                >
+                    <Plus className="w-4 h-4" />
+                    <span className="text-xs font-bold uppercase tracking-wider">
+                        Add Custom Sample
+                    </span>
+                </Button>
+
             </CardContent>
         </Card>
     );
