@@ -8,6 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import Oscilloscope from './Oscilloscope';
+import { Tooltip, TooltipContent, TooltipTrigger, } from '@/components/ui/tooltip';
 
 import { Download, Pause, Play, RotateCcw, SlidersHorizontal } from 'lucide-react';
 
@@ -31,7 +32,6 @@ const SequencerHeader = () => {
         let val = parseInt(localBpm, 10);
         if (isNaN(val)) val = 120;
 
-        // Clamp between 60 and 180
         const clamped = Math.min(180, Math.max(60, val));
 
         setBpm(clamped);
@@ -53,16 +53,24 @@ const SequencerHeader = () => {
         setLocalBpm(bpm.toString());
     }, [bpm]);
 
-    return (
-        <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-4 p-4 bg-muted/40 border-b border-border space-y-0">
-            {/* Left side: Presets & Utility */}
-            <div className="flex items-center gap-3">
-                <div className="flex items-center gap-2">
-                    <SlidersHorizontal className="w-4 h-4 text-muted-foreground" />
-                    <Select value={selectedPreset} onValueChange={handlePresetChange}>
-                        <SelectTrigger className="w-40 h-9 text-xs font-semibold uppercase tracking-wider bg-background">
 
-                            <SelectValue placeholder="Select preset" />
+    const isGridEmpty = Object.values(grid).every(
+        stepsArr => Array.isArray(stepsArr) && stepsArr.length > 0
+            ? stepsArr.every(active => !active)
+            : true // treat empty as "empty"
+    );
+
+    return (
+        <CardHeader className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 p-3 sm:p-4 bg-muted/40 border-b border-border space-y-0 w-full overflow-hidden">
+            {/* Left side: Presets, Oscilloscope & BPM */}
+            <div className="flex items-center gap-2 sm:gap-3 w-full sm:w-auto">
+                {/* Presets */}
+                <div className="flex items-center gap-1.5 flex-1  min-w-35">
+                    <SlidersHorizontal className="w-4 h-4 text-muted-foreground shrink-0 hidden xs:block" />
+                    <Select value={selectedPreset} onValueChange={handlePresetChange}>
+                        <SelectTrigger className="w-full 
+                         h-9 text-xs font-semibold uppercase tracking-wider bg-background">
+                            <SelectValue placeholder="Preset" />
                         </SelectTrigger>
                         <SelectContent>
                             {Object.keys(PRESETS).map((presetName) => (
@@ -74,25 +82,14 @@ const SequencerHeader = () => {
                     </Select>
                 </div>
 
-                <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={clearGrid}
-                    className="h-9 gap-1.5 text-xs font-semibold uppercase tracking-wider text-destructive border-destructive/30 hover:bg-destructive/10 hover:text-destructive"
-                >
-                    <RotateCcw className="w-3.5 h-3.5" />
-                    Clear
-                </Button>
-            </div>
-
-            {/* Right side: Playback & BPM */}
-            <div className="flex items-center gap-6">
-                <div className="flex items-center justify-center rounded-md border border-border bg-background py-1.5 shadow-sm h-9">
+                {/* Oscilloscope  */}
+                <div className="hidden md:flex items-center justify-center rounded-md border border-border bg-background py-1.5 shadow-sm h-9">
                     <Oscilloscope />
                 </div>
 
-                <div className="flex items-center gap-3 bg-background border border-border px-3 py-1.5 rounded-md shadow-sm">
-                    <span className="text-xs uppercase tracking-wider text-muted-foreground font-semibold">BPM</span>
+                {/* BPM */}
+                <div className="flex items-center gap-2 bg-background border border-border px-2.5 py-1 rounded-md shadow-sm h-9">
+                    <span className="text-[10px] sm:text-xs uppercase tracking-wider text-muted-foreground font-semibold">BPM</span>
                     <Input
                         type="number"
                         min={60}
@@ -113,31 +110,62 @@ const SequencerHeader = () => {
                             const newBpm = Math.min(180, Math.max(60, bpm + delta));
                             setBpm(newBpm);
                         }}
-
-                        className="w-14 h-6 px-1 text-center font-mono text-xs font-bold bg-secondary text-secondary-foreground border-none hover:bg-secondary/80 focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-offset-0 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none cursor-ns-resize"
+                        className="w-12 sm:w-14 h-6 px-1 text-center font-mono text-xs font-bold bg-secondary text-secondary-foreground border-none hover:bg-secondary/80 focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-offset-0 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none cursor-ns-resize"
                     />
-
                 </div>
+            </div>
 
+            {/* Right side: Actions */}
+            <div className="flex items-center justify-between sm:justify-end gap-2 w-full sm:w-auto pt-2 sm:pt-0 border-t sm:border-t-0 border-border/40">
+                {/* Clear */}
+                <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => {
+                        setSelectedPreset("")
+                        clearGrid();
+                    }}
+                    className="h-9 gap-1.5 px-2.5 sm:px-3 text-xs font-semibold uppercase tracking-wider text-destructive border-destructive/30 hover:bg-destructive/10 hover:text-destructive flex-1 sm:flex-initial"
+                >
+                    <RotateCcw className="w-3.5 h-3.5" />
+                    <span>Clear</span>
+                </Button>
+
+                {/* Play */}
                 <Button
                     size="default"
                     variant={isPlaying ? 'destructive' : 'default'}
                     onClick={togglePlay}
-                    className="gap-2 px-6 font-bold text-xs uppercase tracking-wider shadow-sm"
+                    className="h-9 gap-1.5 px-4 sm:px-6 font-bold text-xs uppercase tracking-wider shadow-sm flex-1 sm:flex-initial"
                 >
-                    {isPlaying ? <Pause className="w-4 h-4 fill-current" /> : <Play className="w-4 h-4 fill-current" />}
-                    {isPlaying ? 'Pause' : 'Play'}
+                    {isPlaying ? <Pause className="w-3.5 h-3.5 fill-current" /> : <Play className="w-3.5 h-3.5 fill-current" />}
+                    <span>{isPlaying ? 'Pause' : 'Play'}</span>
                 </Button>
 
-                <Button
-                    variant="outline"
-                    disabled={isExporting}
-                    onClick={handleExport}
-                    className="gap-2 px-4 font-bold text-xs uppercase tracking-wider shadow-sm"
-                >
-                    <Download className='w-4 h-4' />
-                    {isExporting ? "Exporting..." : "Export WAV"}
-                </Button>
+                {/* Export */}
+                <Tooltip>
+                    <TooltipTrigger render={
+                        <span className="inline-block flex-1 sm:flex-initial">
+                            <Button
+                                variant="outline"
+                                disabled={isExporting || isGridEmpty}
+                                onClick={handleExport}
+                                className="h-9 gap-1.5 px-3 sm:px-4 font-bold text-xs uppercase tracking-wider shadow-sm w-full"
+                            >
+                                <Download className="w-3.5 h-3.5" />
+                                <span className="hidden xs:inline">{isExporting ? "Exporting..." : "Export"}</span>
+                                <span className="xs:hidden">{isExporting ? "..." : "WAV"}</span>
+                            </Button>
+                        </span>
+                    } />
+                    <TooltipContent className="text-xs">
+                        {isExporting
+                            ? "Please wait for the current export to finish"
+                            : isGridEmpty
+                                ? "Add some steps to enable exporting"
+                                : "Click to export your beat as WAV"}
+                    </TooltipContent>
+                </Tooltip>
             </div>
         </CardHeader>
     )

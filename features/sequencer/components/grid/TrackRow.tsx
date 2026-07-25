@@ -2,6 +2,7 @@ import { useSequencerStore } from '../../store/useSequencerStore';
 
 import { Slider } from '@/components/ui/slider';
 import { Button } from '@/components/ui/button';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 
 import { Volume2 } from 'lucide-react';
 
@@ -24,38 +25,48 @@ const TrackRow = ({ track }: TrackRowProps) => {
                 }`}
         >
             {/* Track Mixer Strip (Left Column) */}
-            <div className="flex items-center gap-3 w-60 shrink-0 border-r border-border/60 pr-4">
+            <div className="flex items-center gap-3 w-72 shrink-0 border-r border-border/60 pr-4">
                 <span className="w-16 text-xs font-bold uppercase tracking-wider text-foreground/90 truncate">
                     {track}
                 </span>
 
                 {/* Mute & Solo Buttons */}
                 <div className="flex items-center gap-1">
-                    <Button
-                        size="icon"
-                        variant={isMuted ? 'default' : 'outline'}
-                        onClick={() => toggleMute(track)}
-                        className={`w-7 h-7 text-xs font-bold transition-colors ${isMuted
-                            ? 'bg-mute-active text-mute-active-fg border-mute-active-fg hover:bg-mute-active'
-                            : 'text-muted-foreground hover:text-foreground'
-                            }`}
-                        title="Mute Track"
-                    >
-                        M
-                    </Button>
+                    <Tooltip>
+                        <TooltipTrigger render={
+                            <Button
+                                size="icon"
+                                variant={isMuted ? 'default' : 'outline'}
+                                onClick={() => toggleMute(track)}
+                                className={`w-7 h-7 text-xs font-bold transition-colors ${isMuted
+                                    ? 'bg-mute-active text-mute-active-fg border-mute-active-fg hover:bg-mute-active'
+                                    : 'text-muted-foreground hover:text-foreground'
+                                    }`}
+                                title="Mute Track"
+                            >
+                                M
+                            </Button>
+                        } />
+                        <TooltipContent className="text-xs">Mute track</TooltipContent>
+                    </Tooltip>
 
-                    <Button
-                        size="icon"
-                        variant={isSoloed ? 'default' : 'outline'}
-                        onClick={() => toggleSolo(track)}
-                        className={`w-7 h-7 text-xs font-bold transition-colors ${isSoloed
-                            ? 'bg-solo-active text-solo-active-fg border-solo-active-fg hover:bg-solo-active'
-                            : 'text-muted-foreground hover:text-foreground'
-                            }`}
-                        title="Solo Track"
-                    >
-                        S
-                    </Button>
+                    <Tooltip>
+                        <TooltipTrigger render={
+                            <Button
+                                size="icon"
+                                variant={isSoloed ? 'default' : 'outline'}
+                                onClick={() => toggleSolo(track)}
+                                className={`w-7 h-7 text-xs font-bold transition-colors ${isSoloed
+                                    ? 'bg-solo-active text-solo-active-fg border-solo-active-fg hover:bg-solo-active'
+                                    : 'text-muted-foreground hover:text-foreground'
+                                    }`}
+                                title="Solo Track"
+                            >
+                                S
+                            </Button>
+                        } />
+                        <TooltipContent className="text-xs">Solo track</TooltipContent>
+                    </Tooltip>
                 </div>
 
                 {/* Volume Slider */}
@@ -82,7 +93,7 @@ const TrackRow = ({ track }: TrackRowProps) => {
                         <button
                             key={stepIndex}
                             onClick={() => toggleStep(track, stepIndex)}
-                            className={`h-12 rounded-lg border transition-all duration-150 relative ${active
+                            className={`h-12 rounded-lg border transition-all duration-150 relative touch-manipulation ${active
                                 ? 'bg-primary border-primary text-primary-foreground shadow-md scale-[0.98]'
                                 : isBeatDown
                                     ? 'bg-muted/80 border-border/80 hover:bg-muted hover:border-primary/50'

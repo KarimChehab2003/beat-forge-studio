@@ -67,33 +67,35 @@ export function StepSequencer() {
             <SequencerHeader />
 
             {/* Sequencer Grid Area */}
-            <CardContent className="p-6 space-y-4">
-                <StepMarker />
+            <CardContent className="p-4 sm:p-6 space-y-4 overflow-x-auto">
+                <div className='min-w-190 space-y-4'>
+                    <StepMarker />
 
-                {trackKeys.map((track) => (
-                    <TrackRow key={track} track={track} />
-                ))}
+                    {trackKeys.map((track) => (
+                        <TrackRow key={track} track={track} />
+                    ))}
 
-                {/* Hidden File Input */}
-                <input
-                    type="file"
-                    ref={fileInputRef}
-                    accept="audio/*"
-                    onChange={handleAddCustomSample}
-                    className="hidden"
-                />
+                    {/* Hidden File Input */}
+                    <input
+                        type="file"
+                        ref={fileInputRef}
+                        accept="audio/*"
+                        onChange={handleAddCustomSample}
+                        className="hidden"
+                    />
 
-                {/* Add Custom Track Button */}
-                <Button
-                    variant="outline"
-                    onClick={() => fileInputRef.current?.click()}
-                    className="w-full h-12 border-dashed border-2 hover:border-solid flex items-center justify-center gap-2 text-muted-foreground hover:text-foreground transition-all"
-                >
-                    <Plus className="w-4 h-4" />
-                    <span className="text-xs font-bold uppercase tracking-wider">
-                        Add Custom Sample
-                    </span>
-                </Button>
+                    {/* Add Custom Track Button */}
+                    <Button
+                        variant="outline"
+                        onClick={() => fileInputRef.current?.click()}
+                        className="w-full h-12 border-dashed border-2 hover:border-solid flex items-center justify-center gap-2 text-muted-foreground hover:text-foreground transition-all"
+                    >
+                        <Plus className="w-4 h-4" />
+                        <span className="text-xs font-bold uppercase tracking-wider">
+                            Add Custom Sample
+                        </span>
+                    </Button>
+                </div>
 
             </CardContent>
         </Card>
