@@ -1,5 +1,8 @@
 import { audioEngine } from '@/shared/lib/audio-engine';
+
 import { useEffect, useRef, useState } from 'react';
+
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 
 const Oscilloscope = () => {
     const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -108,13 +111,18 @@ const Oscilloscope = () => {
     }
 
     return (
-        <canvas
-            ref={canvasRef}
-            onClick={toggleMode}
-            title={`Mode: ${mode.toUpperCase()} (Click to toggle)`}
-            style={{ width: '160px', height: '28px' }}
-            className="block cursor-pointer opacity-90 hover:opacity-100 transition-opacity"
-        />
+        <Tooltip>
+            <TooltipTrigger render={
+                <canvas
+                    ref={canvasRef}
+                    onClick={toggleMode}
+                    style={{ width: '160px', height: '28px' }}
+                    className="block cursor-pointer opacity-90 hover:opacity-100 transition-opacity"
+                />
+            } />
+            <TooltipContent className="text-xs">Switch audio visualizer</TooltipContent>
+
+        </Tooltip>
     );
 };
 

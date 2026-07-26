@@ -11,6 +11,7 @@ import SequencerHeader from './header/SequencerHeader';
 import StepMarker from './grid/StepMarker';
 import TrackRow from './grid/TrackRow';
 import { Button } from '@/components/ui/button';
+import { toast } from '@/components/ui/toast';
 
 import { Plus } from 'lucide-react';
 
@@ -35,10 +36,17 @@ export function StepSequencer() {
 
         try {
             await audioEngine.loadCustomSample(trackName, file);
-
             addNewTrack(trackName)
+            toast.add({
+                type: "success",
+                description: "Sample loaded!"
+            })
         } catch (error) {
-            console.error("Failed to load custom samples", error)
+            toast.add({
+                type: "error",
+                description: "Audio file could not be loaded.",
+                priority: "high"
+            })
         } finally {
             e.target.value = ""
         };
