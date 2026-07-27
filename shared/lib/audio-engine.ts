@@ -226,7 +226,16 @@ class AudioEngine {
         const url = URL.createObjectURL(wavBlob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `beat-${bpm}bpm-${Date.now()}.wav`;
+
+        const now = new Date();
+        const year = now.getFullYear();
+        const month = String(now.getMonth() + 1).padStart(2, '0');
+        const day = String(now.getDate()).padStart(2, '0');
+        const hours = String(now.getHours()).padStart(2, '0');
+        const minutes = String(now.getMinutes()).padStart(2, '0');
+
+        a.download = `beat_${bpm}bpm_${year}-${month}-${day}_${hours}${minutes}.wav`;
+
         a.click();
         URL.revokeObjectURL(url);
     }

@@ -11,21 +11,25 @@ export const useSequencerStore = create<UseSequencerStoreType>((set) => ({
         kick: Array(8).fill(false),
         snare: Array(8).fill(false),
         hihat: Array(8).fill(false),
+        ride: Array(8).fill(false)
     },
     trackVolumes: {
         kick: 1,
         snare: 1,
         hihat: 1,
+        ride: 1
     },
     mutedTracks: {
         kick: false,
         snare: false,
         hihat: false,
+        ride: false,
     },
     soloedTracks: {
         kick: false,
         snare: false,
         hihat: false,
+        ride: false,
     },
 
     toggleStep: (track, stepIndex) =>
@@ -70,6 +74,7 @@ export const useSequencerStore = create<UseSequencerStoreType>((set) => ({
                 kick: Array(8).fill(false),
                 snare: Array(8).fill(false),
                 hihat: Array(8).fill(false),
+                ride: Array(8).fill(false)
             },
         }),
     loadPreset: (presetName) =>

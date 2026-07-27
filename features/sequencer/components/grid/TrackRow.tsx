@@ -1,4 +1,8 @@
+import gsap from 'gsap';
+
 import { useSequencerStore } from '../../store/useSequencerStore';
+import { useRef, useState } from 'react';
+import { useGSAP } from '@gsap/react';
 
 import { Slider } from '@/components/ui/slider';
 import { Button } from '@/components/ui/button';
@@ -6,22 +10,46 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 
 import { Volume2 } from 'lucide-react';
 
-
 interface TrackRowProps {
     track: string;
+    index: number;
 }
 
-const TrackRow = ({ track }: TrackRowProps) => {
+const TrackRow = ({ track, index }: TrackRowProps) => {
     const { grid, mutedTracks, soloedTracks, trackVolumes, currentStep, isPlaying, toggleMute, toggleSolo, setTrackVolume, toggleStep } = useSequencerStore();
+    const [isAnimated, setIsAnimated] = useState<boolean>(false);
+    const rowRef = useRef<HTMLDivElement>(null);
 
     const isMuted = mutedTracks[track];
     const isSoloed = soloedTracks[track];
 
+    useGSAP(() => {
+        const delay = index < 4 ? 0.2 + index * 0.05 : 0;
+
+        gsap.fromTo(
+            rowRef.current,
+            { x: -8, autoAlpha: 0 },
+            {
+                x: 0,
+                autoAlpha: 1,
+                duration: 0.6,
+                delay,
+                ease: 'power3.out',
+                onComplete: () => {
+                    gsap.set(rowRef.current, { clearProps: "opacity,visibility" })
+                    setIsAnimated(true);
+                }
+            }
+        );
+    }, { scope: rowRef })
+
     return (
         <div
-            className={`flex items-center gap-4 p-3 rounded-xl border transition-all ${isMuted
-                ? 'border-border/40 bg-muted/20 opacity-60'
-                : 'border-border bg-card hover:border-border/80'
+            ref={rowRef}
+            className={`track-item flex items-center gap-4 p-3 rounded-xl border ${isAnimated ? 'transition-all' : ''
+                } ${isMuted
+                    ? 'border-border/40 bg-muted/20 opacity-60'
+                    : 'border-border bg-card hover:border-border/80'
                 }`}
         >
             {/* Track Mixer Strip (Left Column) */}
@@ -42,7 +70,6 @@ const TrackRow = ({ track }: TrackRowProps) => {
                                     ? 'bg-mute-active text-mute-active-fg border-mute-active-fg hover:bg-mute-active'
                                     : 'text-muted-foreground hover:text-foreground'
                                     }`}
-                                title="Mute Track"
                             >
                                 M
                             </Button>
@@ -60,7 +87,6 @@ const TrackRow = ({ track }: TrackRowProps) => {
                                     ? 'bg-solo-active text-solo-active-fg border-solo-active-fg hover:bg-solo-active'
                                     : 'text-muted-foreground hover:text-foreground'
                                     }`}
-                                title="Solo Track"
                             >
                                 S
                             </Button>

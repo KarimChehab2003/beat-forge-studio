@@ -2,9 +2,11 @@
 
 import { audioEngine } from '@/shared/lib/audio-engine';
 import { sequencerScheduler } from '../lib/sequencer-scheduler';
+import gsap from 'gsap';
 
 import { ChangeEvent, useEffect, useRef } from 'react';
 import { useSequencerStore } from '../store/useSequencerStore';
+import { useGSAP } from '@gsap/react';
 
 import { Card, CardContent } from '@/components/ui/card';
 import SequencerHeader from './header/SequencerHeader';
@@ -23,6 +25,12 @@ export function StepSequencer() {
         addNewTrack
     } = useSequencerStore();
     const fileInputRef = useRef<HTMLInputElement>(null);
+    const cardRef = useRef<HTMLDivElement>(null);
+
+    const scrollContainerRef = useRef<HTMLDivElement>(null);
+    const prevTrackCountRef = useRef(0);
+
+    const trackKeys = Object.keys(grid);
 
     const handleAddCustomSample = async (e: ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
@@ -57,6 +65,7 @@ export function StepSequencer() {
         audioEngine.loadDrumSample('kick', '/kick.wav');
         audioEngine.loadDrumSample('snare', '/snare.wav');
         audioEngine.loadDrumSample('hihat', '/hihat.wav');
+        audioEngine.loadDrumSample('ride', '/ride.wav');
     }, []);
 
     // Control scheduler loop
@@ -68,10 +77,27 @@ export function StepSequencer() {
         }
     }, [isPlaying]);
 
-    const trackKeys = Object.keys(grid);
+    useEffect(() => {
+        if (trackKeys.length > prevTrackCountRef.current) {
+            scrollContainerRef.current?.scrollTo({
+                top: scrollContainerRef.current.scrollHeight,
+                behavior: "smooth"
+            })
+        }
+        prevTrackCountRef.current = trackKeys.length;
+    }, [trackKeys.length])
+
+
+    useGSAP(() => {
+        gsap.fromTo(
+            cardRef.current,
+            { y: 12, autoAlpha: 0 },
+            { y: 0, autoAlpha: 1, duration: 0.4, ease: "power2.out" }
+        );
+    }, { scope: cardRef })
 
     return (
-        <Card className="w-full max-w-5xl mx-auto shadow-2xl font-mono overflow-hidden py-0" >
+        <Card ref={cardRef} className="w-full max-w-5xl mx-auto shadow-2xl font-mono overflow-hidden py-0 invisible" >
             <SequencerHeader />
 
             {/* Sequencer Grid Area */}
@@ -79,9 +105,14 @@ export function StepSequencer() {
                 <div className='min-w-190 space-y-4'>
                     <StepMarker />
 
-                    {trackKeys.map((track) => (
-                        <TrackRow key={track} track={track} />
-                    ))}
+                    <div
+                        ref={scrollContainerRef}
+                        className="max-h-105 overflow-y-auto overflow-x-visible pr-1.5 space-y-2 
+                        scrollbar-thin scrollbar-thumb-muted-foreground/30 scrollbar-track-transparent">
+                        {trackKeys.map((track, idx) => (
+                            <TrackRow key={track} track={track} index={idx} />
+                        ))}
+                    </div>
 
                     {/* Hidden File Input */}
                     <input

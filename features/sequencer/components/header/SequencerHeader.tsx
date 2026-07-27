@@ -10,7 +10,7 @@ import { Input } from '@/components/ui/input';
 import Oscilloscope from './Oscilloscope';
 import { Tooltip, TooltipContent, TooltipTrigger, } from '@/components/ui/tooltip';
 
-import { Download, Pause, Play, RotateCcw, SlidersHorizontal } from 'lucide-react';
+import { Download, Pause, Play, RotateCcw } from 'lucide-react';
 
 import { PRESETS } from '../../constants/sequencer.constants';
 
@@ -65,22 +65,30 @@ const SequencerHeader = () => {
             {/* Left side: Presets, Oscilloscope & BPM */}
             <div className="flex items-center gap-2 sm:gap-3 w-full sm:w-auto">
                 {/* Presets */}
-                <div className="flex items-center gap-1.5 flex-1  min-w-35">
-                    <SlidersHorizontal className="w-4 h-4 text-muted-foreground shrink-0 hidden xs:block" />
-                    <Select value={selectedPreset} onValueChange={handlePresetChange}>
-                        <SelectTrigger className="w-full 
-                         h-9 text-xs font-semibold uppercase tracking-wider bg-background">
-                            <SelectValue placeholder="Preset" />
-                        </SelectTrigger>
-                        <SelectContent>
-                            {Object.keys(PRESETS).map((presetName) => (
-                                <SelectItem key={presetName} value={presetName} className="text-xs uppercase">
-                                    {presetName}
-                                </SelectItem>
-                            ))}
-                        </SelectContent>
-                    </Select>
-                </div>
+                <Tooltip>
+                    <TooltipTrigger render={
+                        <div className="flex items-center gap-1.5 flex-1 min-w-35">
+                            <Select value={selectedPreset} onValueChange={handlePresetChange}>
+                                <SelectTrigger className="w-full 
+                          h-9 text-xs font-semibold uppercase tracking-wider bg-background">
+                                    <SelectValue placeholder="Preset" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    {Object.keys(PRESETS).map((presetName) => (
+                                        <SelectItem key={presetName} value={presetName} className="text-xs uppercase">
+                                            {presetName}
+                                        </SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
+                        </div>
+                    } />
+                    <TooltipContent className="text-xs">
+                        Load a rhythm preset
+                    </TooltipContent>
+
+                </Tooltip>
+
 
                 {/* Oscilloscope  */}
                 <div className="hidden md:flex items-center justify-center rounded-md border border-border bg-background py-1.5 shadow-sm h-9">
